@@ -1,16 +1,20 @@
 name: Publish
 
-# Started by hand once the release pull request is merged: Actions > Publish > Run workflow.
-# Nothing reaches npm without it.
+# Every merge publishes the version it brings: npm and the main branch stay the same.
 # npm trusts this file by its name: do not rename it.
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
   id-token: write
 
-concurrency: publish
+# One at a time, in the order of the merges, and none is dropped.
+concurrency:
+  group: publish
+  queue: max
 
 jobs:
   publish:
