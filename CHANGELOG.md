@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-30
+
 ### Fixed
 
 - A Studio with Finder keeps one copy of Motion: Finder asked for Motion 14 and Sanity for Motion 15, so both were installed and loaded.
@@ -20,5 +22,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - `finderList` and `finderListFields`: lists of documents ordered by drag, in folders, as tiles, rows or a horizontal strip, with your own components. An order made with `@sanity/orderable-document-list` is kept.
 - `strip`, a third view for the field.
 
-[Unreleased]: https://github.com/brun-network/sanity-plugin-finder/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/brun-network/sanity-plugin-finder/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/brun-network/sanity-plugin-finder/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/brun-network/sanity-plugin-finder/releases/tag/v0.1.0
