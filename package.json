@@ -1,6 +1,6 @@
 {
   "name": "@brun-network/sanity-plugin-finder",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "A Finder for Sanity Studio: images, videos, slides and modules in one array field, in folders, as tiles or as a list.",
   "keywords": [
     "sanity",
@@ -20,7 +20,7 @@
     "url": "git+https://github.com/brun-network/sanity-plugin-finder.git"
   },
   "license": "MIT",
-  "author": "Brun Network\u00ae (https://brun.network)",
+  "author": "Brun Network® (https://brun.network)",
   "sideEffects": false,
   "type": "module",
   "exports": {
