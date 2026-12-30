@@ -21,6 +21,8 @@ npm install @brun-network/sanity-plugin-finder
 
 Sanity Studio 6.28 or later, version 7 included.
 
+Its dependencies are the ones Sanity has, in the versions Sanity asks for, so the Studio keeps one copy of each: `@sanity/ui`, `@sanity/icons` and Motion. The only other one is `lexorank`, the format of the order `@sanity/orderable-document-list` writes.
+
 ```ts
 // sanity.config.ts
 import {finder} from '@brun-network/sanity-plugin-finder'
