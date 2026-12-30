@@ -12,3 +12,9 @@ permissions:
 jobs:
   conventional:
     uses: brun-network/.github/.github/workflows/library-commits.yml@main
+
+  description:
+    if: github.event_name == 'pull_request'
+    permissions:
+      pull-requests: write
+    uses: brun-network/.github/.github/workflows/library-description.yml@main
