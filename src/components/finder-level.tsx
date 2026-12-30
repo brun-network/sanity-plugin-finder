@@ -27,6 +27,7 @@ import {EditIcon} from '@sanity/icons/Edit'
 import {EllipsisHorizontalIcon} from '@sanity/icons/EllipsisHorizontal'
 import {ExpandIcon} from '@sanity/icons/Expand'
 import {FolderIcon} from '@sanity/icons/Folder'
+import {InlineIcon} from '@sanity/icons/Inline'
 import {InsertBelowIcon} from '@sanity/icons/InsertBelow'
 import {RemoveIcon} from '@sanity/icons/Remove'
 import {SearchIcon} from '@sanity/icons/Search'
@@ -101,6 +102,7 @@ type MenuTarget = {kind: 'folder' | 'media' | 'module' | 'selection' | 'canvas';
 const VIEWS = [
   {name: 'tiles', label: 'View as tiles', icon: ThLargeIcon},
   {name: 'list', label: 'View as list', icon: ThListIcon},
+  {name: 'strip', label: 'View as a horizontal strip', icon: InlineIcon},
 ] as const
 
 const NUDGE_KEYS: string[] = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'] satisfies NudgeKey[]
@@ -266,7 +268,7 @@ function AddItems({
         <Stack
           key={section.title ?? ''}
           gap={1}
-          {...(section.title && {'role': 'group', 'aria-label': section.title})}
+          {...(section.title && {role: 'group', 'aria-label': section.title})}
         >
           {index > 0 && <MenuDivider />}
           {section.title && (
@@ -1206,7 +1208,7 @@ export function FinderLevel({
           </Breadcrumbs>
         </Crumbs>
         {views.length > 1 &&
-          VIEWS.map(({name, label, icon}) => (
+          VIEWS.filter(({name}) => views.includes(name)).map(({name, label, icon}) => (
             <Tooltip key={name} content={<Text size={1}>{label}</Text>} placement='bottom' padding={2} portal>
               <Button
                 mode='bleed'
@@ -1322,7 +1324,7 @@ export function FinderLevel({
         {shown.length > 0 ? (
           <FinderGrid
             key={view}
-            list={list}
+            view={view}
             id={id}
             label={title}
             active={anchor}

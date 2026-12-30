@@ -63,9 +63,9 @@ const IconBox = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: ${scaled(124)};
+  width: calc(var(--finder-tile-width, 124px) * var(--finder-scale, 1));
   max-width: 100%;
-  height: ${scaled(100)};
+  height: calc(var(--finder-tile-height, 100px) * var(--finder-scale, 1));
   border-radius: 6px;
   transition: background-color 150ms ease-out;
 
@@ -196,6 +196,23 @@ const CaptionMeta = styled.div`
 const TypeCell = styled.div`
   flex: none;
   max-width: 35%;
+`
+
+const StateCell = styled.div`
+  flex: none;
+  pointer-events: auto;
+`
+
+// A project's own drawing of a whole item: it takes the press that drags, and an image in it must not.
+const Drawing = styled.div`
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  pointer-events: auto;
+
+  & img {
+    -webkit-user-drag: none;
+  }
 `
 
 // Starts as one line and wraps up to four, like the macOS Finder.
@@ -386,6 +403,10 @@ export type FinderTileProps = TileProps & {
   onRenameSubmit: (title: string, keyboard: boolean) => void
   onRenameCancel: () => void
   onMenu: (anchor: DOMRect) => void
+  /** Shown with the name: the state of a document. */
+  status?: ReactNode
+  /** Draws the item in place of its picture and caption, which it receives. */
+  drawing?: (children: ReactNode) => ReactNode
   children: ReactNode
 }
 
@@ -449,6 +470,8 @@ function FinderTile({
   onRenameSubmit,
   onRenameCancel,
   onMenu,
+  status,
+  drawing,
   onClick,
   selected,
   target,
@@ -461,52 +484,9 @@ function FinderTile({
   // lands on whatever the level it opened shows there.
   const pointer = useRef('')
   const tapped = useRef(0)
-  return (
-    <Tile
-      data-list={list || undefined}
-      data-selected={selected || undefined}
-      data-target={target || undefined}
-      {...rest}
-      onPointerDown={(event) => {
-        pointer.current = event.pointerType
-      }}
-      onMouseDown={(event: MouseEvent) => {
-        if (event.detail === 1) wasSelected.current = selected
-      }}
-      onClick={(event) => {
-        onClick?.(event)
-        if (pointer.current === 'mouse') return
-        const second = event.timeStamp - tapped.current < DOUBLE_TAP_MS
-        tapped.current = event.timeStamp
-        if (second && !renaming) onOpen()
-      }}
-      onDoubleClick={(event: MouseEvent) => {
-        if (renaming || pointer.current !== 'mouse') return
-        if (wasSelected.current && (event.target as Element).closest('[data-name]')) onRename()
-        else onOpen()
-      }}
-    >
+  const drawn = (
+    <>
       {children}
-      {!readOnly && (
-        <MenuSlot>
-          <Button
-            mode='bleed'
-            fontSize={1}
-            padding={2}
-            icon={EllipsisHorizontalIcon}
-            aria-label={`Actions for ${name}`}
-            // The tiles are one tab stop: the toolbar menu holds the same actions for the keyboard.
-            tabIndex={-1}
-            data-testid='finder-tile-menu'
-            onPointerDown={(event) => event.stopPropagation()}
-            onDoubleClick={(event) => event.stopPropagation()}
-            onClick={(event) => {
-              event.stopPropagation()
-              onMenu(event.currentTarget.getBoundingClientRect())
-            }}
-          />
-        </MenuSlot>
-      )}
       <CaptionBox>
         {renaming ? (
           <RenameField
@@ -532,8 +512,61 @@ function FinderTile({
           </CaptionMeta>
         )}
       </CaptionBox>
+      {status && <StateCell>{status}</StateCell>}
+    </>
+  )
+  return (
+    <Tile
+      data-list={list || undefined}
+      data-selected={selected || undefined}
+      data-target={target || undefined}
+      {...rest}
+      onPointerDown={(event) => {
+        pointer.current = event.pointerType
+      }}
+      onMouseDown={(event: MouseEvent) => {
+        if (event.detail === 1) wasSelected.current = selected
+      }}
+      onClick={(event) => {
+        onClick?.(event)
+        if (pointer.current === 'mouse') return
+        const second = event.timeStamp - tapped.current < DOUBLE_TAP_MS
+        tapped.current = event.timeStamp
+        if (second && !renaming) onOpen()
+      }}
+      onDoubleClick={(event: MouseEvent) => {
+        if (renaming || pointer.current !== 'mouse') return
+        if (wasSelected.current && (event.target as Element).closest('[data-name]')) onRename()
+        else onOpen()
+      }}
+    >
+      {drawing && !renaming ? (
+        <Drawing onDragStart={(event) => event.preventDefault()}>{drawing(drawn)}</Drawing>
+      ) : (
+        drawn
+      )}
+      {!readOnly && (
+        <MenuSlot>
+          <Button
+            mode='bleed'
+            fontSize={1}
+            padding={2}
+            icon={EllipsisHorizontalIcon}
+            aria-label={`Actions for ${name}`}
+            // The tiles are one tab stop: the toolbar menu holds the same actions for the keyboard.
+            tabIndex={-1}
+            data-testid='finder-tile-menu'
+            onPointerDown={(event) => event.stopPropagation()}
+            onDoubleClick={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation()
+              onMenu(event.currentTarget.getBoundingClientRect())
+            }}
+          />
+        </MenuSlot>
+      )}
       <ValidationStatus markers={validation} />
-      {list && (
+      {list && type && (
         <TypeCell data-testid='finder-type'>
           <Text size={1} muted textOverflow='ellipsis' align='right'>
             {type}
@@ -545,12 +578,11 @@ function FinderTile({
 }
 
 /** `drop`: the icon box's drop target id, a tile released on it moves into the folder. */
-export function FolderTile({drop, ...tile}: Omit<FinderTileProps, 'children'> & {drop: string}) {
+export function FolderTile({drop, drawing, ...tile}: Omit<FinderTileProps, 'children'> & {drop: string}) {
+  const glyph = <FolderGlyph />
   return (
     <FinderTile {...tile}>
-      <IconBox data-drop={drop}>
-        <FolderGlyph />
-      </IconBox>
+      <IconBox data-drop={drop}>{drawing ? <Drawing>{drawing(glyph)}</Drawing> : glyph}</IconBox>
     </FinderTile>
   )
 }

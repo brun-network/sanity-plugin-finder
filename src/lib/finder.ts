@@ -185,7 +185,8 @@ export function emptyHint(
   return `${touch ? 'Use Upload' : 'Drop files here'}${buttons && `, or use ${buttons}`}.`
 }
 
-export type View = 'tiles' | 'list'
+/** `tiles`: a grid; `list`: one row per item; `strip`: one horizontal line of tiles. */
+export type View = 'tiles' | 'list' | 'strip'
 
 /** The view a field shows: the stored one while the field still allows it, else the first allowed. */
 export const viewOf = (stored: string | null, views: View[] = []): View =>

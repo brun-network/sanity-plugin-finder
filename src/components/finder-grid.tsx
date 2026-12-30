@@ -6,13 +6,16 @@ import type {ReactNode} from 'react'
 import {Text} from '@sanity/ui'
 
 import {NEST} from '../lib/finder.ts'
-import type {Box} from '../lib/finder.ts'
+import type {Box, View} from '../lib/finder.ts'
 
 // In the list a strip under the last row stays empty canvas: its menu, a marquee, a file drop.
 const Grid = styled.div`
   position: relative;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(calc(124px * var(--finder-scale, 1)), 1fr));
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(calc(var(--finder-tile-width, 124px) * var(--finder-scale, 1)), 1fr)
+  );
   gap: 24px 12px;
   border-radius: 6px;
   outline: none;
@@ -23,11 +26,25 @@ const Grid = styled.div`
     padding-bottom: 16px;
   }
 
+  &[data-strip] {
+    grid-auto-columns: calc(var(--finder-tile-width, 124px) * var(--finder-scale, 1));
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    width: max-content;
+  }
+
   &:focus-visible [data-active],
   &:focus-visible:not(:has([data-active])) {
     outline: 2px solid var(--card-focus-ring-color);
     outline-offset: 2px;
   }
+`
+
+// The padding keeps the focus ring and the lifted tile inside what scrolls.
+const Strip = styled.div`
+  margin: -16px;
+  padding: 16px;
+  overflow: auto hidden;
 `
 
 // `display: contents` keeps every tile a child of the one grid; its label starts each group on a new row.
@@ -41,6 +58,9 @@ const GroupLabel = styled.div`
 
   [data-list] & {
     margin: 8px 8px 4px;
+  }
+  [data-strip] & {
+    display: none;
   }
 `
 
@@ -119,8 +139,8 @@ export type GridItem = {
 }
 
 type FinderGridProps = {
-  /** One row per tile: a drag then reads the pointer's height, not its x. */
-  list: boolean
+  /** A list is one row per tile: a drag then reads the pointer's height, not its x. */
+  view: View
   /** Prefix of the tiles' ids: the listbox names its active one by it. */
   id: string
   label: string
@@ -139,11 +159,16 @@ type FinderGridProps = {
   onStuck: () => void
 }
 
-/** The nearest ancestor that scrolls vertically: the form's pane. */
-function scrollParent(element: HTMLElement): HTMLElement | null {
-  for (let parent = element.parentElement; parent; parent = parent.parentElement)
-    if (/auto|scroll/.test(getComputedStyle(parent).overflowY) && parent.scrollHeight > parent.clientHeight)
-      return parent
+type Axis = 'x' | 'y'
+
+/** The nearest ancestor that scrolls along `axis`: the strip's own box, or the pane. */
+function scrollParent(element: HTMLElement, axis: Axis): HTMLElement | null {
+  for (let parent = element.parentElement; parent; parent = parent.parentElement) {
+    const {overflowX, overflowY} = getComputedStyle(parent)
+    const room =
+      axis === 'x' ? parent.scrollWidth - parent.clientWidth : parent.scrollHeight - parent.clientHeight
+    if (/auto|scroll/.test(axis === 'x' ? overflowX : overflowY) && room > 0) return parent
+  }
   return null
 }
 
@@ -213,7 +238,7 @@ type Point = {clientX: number; clientY: number}
 
 /** The tiles of one level: they sort by drag with a live reflow, or drop onto a folder or a crumb. */
 export function FinderGrid({
-  list,
+  view,
   id,
   label,
   active,
@@ -226,6 +251,8 @@ export function FinderGrid({
   onDrop,
   onStuck,
 }: FinderGridProps) {
+  const list = view === 'list'
+  const axis: Axis = view === 'strip' ? 'x' : 'y'
   const reduced = useReducedMotion() ?? false
   const grid = useRef<HTMLDivElement>(null)
   const drag = useRef<Drag | null>(null)
@@ -266,7 +293,7 @@ export function FinderGrid({
       at: null,
       target: null,
       pointer: null,
-      scroller: grid.current && scrollParent(grid.current),
+      scroller: grid.current && scrollParent(grid.current, axis),
       frame: requestAnimationFrame(autoScroll),
     }
     // Where each carried tile sits now, from the grabbed one: the fan flies in from there.
@@ -291,13 +318,17 @@ export function FinderGrid({
     const {scroller, pointer} = current
     if (!scroller || !pointer) return
     const box = scroller.getBoundingClientRect()
-    const near = Math.min(pointer.clientY - box.top, box.bottom - pointer.clientY)
+    const [at, start, end, offset] =
+      axis === 'x'
+        ? ([pointer.clientX, box.left, box.right, 'scrollLeft'] as const)
+        : ([pointer.clientY, box.top, box.bottom, 'scrollTop'] as const)
+    const near = Math.min(at - start, end - at)
     if (near >= SCROLL_EDGE) return
-    const before = scroller.scrollTop
+    const before = scroller[offset]
     const speed = Math.ceil(SCROLL_SPEED * (1 - Math.max(0, near) / SCROLL_EDGE))
-    scroller.scrollTop += pointer.clientY - box.top < SCROLL_EDGE ? -speed : speed
+    scroller[offset] += at - start < SCROLL_EDGE ? -speed : speed
     // The tiles moved under a still pointer: what it is over is read again.
-    if (scroller.scrollTop !== before) move(pointer)
+    if (scroller[offset] !== before) move(pointer)
   }
 
   const move = (event: Point) => {
@@ -401,10 +432,11 @@ export function FinderGrid({
     </Fragment>
   )
 
-  return (
+  const tiles = (
     <Grid
       ref={grid}
       data-list={list || undefined}
+      data-strip={view === 'strip' || undefined}
       role='listbox'
       tabIndex={0}
       aria-multiselectable
@@ -429,6 +461,7 @@ export function FinderGrid({
       )}
     </Grid>
   )
+  return view === 'strip' ? <Strip>{tiles}</Strip> : tiles
 }
 
 type TileProps = {
