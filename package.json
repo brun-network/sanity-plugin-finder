@@ -1,7 +1,7 @@
 {
   "name": "@brun-network/sanity-plugin-finder",
   "version": "0.0.0",
-  "description": "A Sanity array field edited like the Finder. Images, videos, slides and modules, in folders, as tiles or as a list.",
+  "description": "A Finder for Sanity Studio: images, videos, slides and modules in one array field, in folders, as tiles or as a list.",
   "keywords": [
     "sanity",
     "sanity-plugin",
@@ -20,7 +20,7 @@
     "url": "git+https://github.com/brun-network/sanity-plugin-finder.git"
   },
   "license": "MIT",
-  "author": "Brun Network® (https://brun.network)",
+  "author": "Brun Network\u00ae (https://brun.network)",
   "sideEffects": false,
   "type": "module",
   "exports": {
@@ -36,12 +36,15 @@
   "scripts": {
     "build": "rm -rf dist && tsc",
     "test": "node --test \"test/*.test.{js,ts}\"",
+    "test:browser": "playwright test",
+    "studio": "node test/studio/server.ts",
     "check": "tsc --noEmit && npm test && npm run build && publint --strict && attw --pack --profile esm-only",
     "prepack": "npm run build",
     "release": "node scripts/release.js"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
+    "@brun-network/sanity-plugin-praxi": "^0.1.1",
     "@playwright/test": "^1.63.0",
     "@sanity/mutator": "^7.1.0",
     "@types/node": "^26.6.12",
