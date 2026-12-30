@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- A Studio with Finder keeps one copy of Motion: Finder asked for Motion 14 and Sanity for Motion 15, so both were installed and loaded.
+- `@sanity/ui` and `styled-components` are accepted from the versions Sanity 6.28 asks for. Installing Finder in such a Studio could fail on `styled-components`, or bring a second copy of `@sanity/ui`.
+
 ## [0.1.0] - 2026-12-30
 
 ### Added
