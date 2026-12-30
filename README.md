@@ -110,7 +110,7 @@ plugins: [finder(), praxiInput()]
 defineFinderField({name: 'media', of: [{type: 'image'}, {type: 'praxi.video'}]})
 ```
 
-Add a video, and its importer opens in the form. To upload videos dropped on the field, plug your own pipeline with [`useUpload`](https://github.com/brun-network/sanity-plugin-finder/blob/main/docs/reference.md#an-upload-pipeline).
+Add a video, and its importer opens in the form. This needs a version of sanity-plugin-praxi later than 0.1.1, which loses the key of a video imported in an array. To upload videos dropped on the field, plug your own pipeline with [`useUpload`](https://github.com/brun-network/sanity-plugin-finder/blob/main/docs/reference.md#an-upload-pipeline).
 
 ## Contributing
 
