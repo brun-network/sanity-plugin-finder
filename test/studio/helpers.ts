@@ -70,7 +70,8 @@ export async function openLab(
     ...(fields.notes && {notes: withSlugType(fields.notes)}),
   })
   await openStudio(page, `/structure/finderLab;${id}`)
-  await expect(finderOf(page)).toBeVisible()
+  // A slow CI machine takes more than 10 seconds to load the Studio with a long list.
+  await expect(finderOf(page)).toBeVisible({timeout: 30_000})
   // The form focuses its first field about half a second after opening.
   await page.waitForTimeout(1500)
   return id
