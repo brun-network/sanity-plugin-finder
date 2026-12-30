@@ -857,7 +857,7 @@ test.describe('reorder', () => {
     await renameField(finder).press('Enter')
     await expect.poll(() => storedKeys(id)).toHaveLength(4)
     expect((await storedKeys(id)).slice(0, 3)).toEqual(['b', 'a', 'c'])
-    expect((await storedAt(id))[3]?.title).toBe('Four')
+    await expect.poll(async () => (await storedAt(id))[3]?.title).toBe('Four')
 
     // Opening a folder right after the arrow writes the order too.
     await nameOf(tile(finder, 'c')).click()
