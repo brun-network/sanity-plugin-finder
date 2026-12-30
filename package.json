@@ -67,6 +67,7 @@
   "dependencies": {
     "@sanity/icons": "^5.4.1",
     "@sanity/ui": "^4.4.18",
+    "lexorank": "^1.0.5",
     "motion": "^14.14.0"
   },
   "peerDependencies": {

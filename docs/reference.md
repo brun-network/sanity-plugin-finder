@@ -20,6 +20,9 @@ Everything below is exported by the package, and nothing else is public.
 | `FinderRenameTarget`  | type     | What Rename edits on a member type: a value of the `rename` prop.                   |
 | `FinderRename`        | type     | A custom rename: `{read, write}`.                                                   |
 
+The list exports (`finderList`, `finderListFields`, `finderListOrdering`, `RANK_FIELD`, `FOLDER_FIELD`, `LIST_FOLDER_TYPE`
+and their types) are described in [Lists of documents](./lists.md).
+
 ## Field: `defineFinderField(props)`
 
 Every prop of an array field (`name`, `title`, `description`, `group`, `validation`, `options`...), plus:
@@ -31,7 +34,7 @@ Every prop of an array field (`name`, `title`, `description`, `group`, `validati
 | `maxDepth`    | `number`                       | `2`              | Folder levels under the field. `0`: no folders at all.                |
 | `arrangement` | `FinderArrangement`            | `'foldersFirst'` | How folders and the other members share a level.                      |
 | `folder`      | `{name?, icon?, validation?}`  | see below        | The field's word and icon for a folder, and the rules a folder meets. |
-| `views`       | `Array<'tiles' \| 'list'>`     | `['tiles']`      | The views the editor may switch between; the first one opens first.   |
+| `views`       | `Array<'tiles' \| 'list' \| 'strip'>` | `['tiles']`      | The views the editor may switch between; the first one opens first.   |
 | `rename`      | `{[type]: FinderRenameTarget}` | see below        | What Rename edits, by member type name.                               |
 
 `options` passed to the field are kept next to `options.finder`.
@@ -142,7 +145,9 @@ defineFinderField({name: 'modules', of: [hero, text], media: [{type: 'image'}], 
 - `tiles`: the grid of tiles. `list`: one row per item, in the same order and under the same group headings:
   its picture (Sanity's preview of the member, small), its name, its second line (a module's prepared
   subtitle, a folder's content) and, at the end, what it is (the type's title, or the folder word).
-- The first view of `views` opens first. With two views the toolbar shows a toggle, and the editor's choice is
+- `strip`: the same tiles on one horizontal line, which scrolls sideways, on its own when a tile is carried to its
+  edge. Folders and media keep their order but show no group heading.
+- The first view of `views` opens first. With several views the toolbar shows a toggle, and the editor's choice is
   kept in localStorage under `finder:view:<field path>` (`finder:view:modules`, `finder:view:section.gallery`;
   the keys of array items on the way are left out, so every item of a list shares the choice). A stored view
   the field no longer allows is ignored. With one view there is no toggle.
@@ -336,7 +341,7 @@ One `items[]{...}` projection per folder level the field allows (`maxDepth`).
 - **Levels.** One level at a time. The crumbs show the path: the root is a folder icon named after the field
   (Sanity already prints the field's title), each folder its title, shortened with an ellipsis when the bar is
   narrow. The open level is local state of the input, not the URL. If an open folder is deleted elsewhere, the deepest level left stays open.
-- **Toolbar.** Crumbs, the view toggle (a field with two views: "View as tiles", "View as list"), Upload, Add
+- **Toolbar.** Crumbs, the view toggle (a field with several views: "View as tiles", "View as list", "View as a horizontal strip"), Upload, Add
   (a field with modules), New folder (off at `maxDepth`), and a menu with the same actions as right-click. It
   stays in view while a long level scrolls: at the top of the pane, or under the pane's own header where
   that one scrolls with the form (a phone). Below Sanity's small breakpoint Upload, Add and New folder keep
@@ -509,7 +514,7 @@ Stable across versions, for the end-to-end tests of a Studio:
 | `finder-upload`, `finder-new-folder`, `finder-menu` | Toolbar buttons.                                                               |
 | `finder-add`                                        | The toolbar Add button (a field with modules); its menu lists the types.       |
 | `finder-add-search`                                 | The search field of an Add menu.                                               |
-| `finder-view-tiles`, `finder-view-list`             | The view toggle (a field with two views); `aria-pressed` says which shows.     |
+| `finder-view-tiles`, `finder-view-list`, `finder-view-strip` | The view toggle (a field with several views); `aria-pressed` says which shows.     |
 | `finder-type`                                       | The last cell of a list row: the type's title, or the folder word.             |
 | `finder-folder`, `finder-media`, `finder-module`    | A tile or a row (`role="option"`, `data-key`, `aria-label`, `aria-selected`).  |
 | `finder-uploading`                                  | The tile of a file on its way.                                                 |

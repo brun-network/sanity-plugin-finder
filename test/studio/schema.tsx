@@ -5,7 +5,7 @@ import {ImagesIcon} from '@sanity/icons/Images'
 import {PlayIcon} from '@sanity/icons/Play'
 import {RocketIcon} from '@sanity/icons/Rocket'
 
-import {defineFinderField} from '../../src/index.tsx'
+import {defineFinderField, finderListFields, finderListOrdering} from '../../src/index.tsx'
 
 const image = (fields?: ReturnType<typeof defineField>[]) =>
   defineArrayMember({type: 'image', title: 'Image', ...(fields && {fields})})
@@ -173,6 +173,7 @@ const lab = defineType({
       maxDepth: 1,
       views: ['tiles', 'list'],
     }),
+    defineFinderField({name: 'filmstrip', title: 'Filmstrip', of: [image()], views: ['strip'], arrangement: 'mixed'}),
     defineFinderField({
       name: 'notes',
       title: 'Notes',
@@ -185,8 +186,23 @@ const lab = defineType({
   preview: {select: {title: 'title'}},
 })
 
+const project = defineType({
+  name: 'project',
+  title: 'Project',
+  type: 'document',
+  orderings: [finderListOrdering],
+  fields: [
+    defineField({name: 'title', title: 'Title', type: 'string'}),
+    defineField({name: 'client', title: 'Client', type: 'string', initialValue: 'New client'}),
+    defineField({name: 'color', title: 'Color', type: 'string'}),
+    ...finderListFields({type: 'project'}),
+  ],
+  preview: {select: {title: 'title', subtitle: 'client'}},
+})
+
 export const schemaTypes = [
   lab,
+  project,
   defineType({
     name: 'video',
     title: 'Video',
