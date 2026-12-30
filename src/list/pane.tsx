@@ -22,12 +22,12 @@ import {Box, Button, Card, Flex, Spinner, Text} from '@sanity/ui'
 import {Breadcrumbs} from '@sanity/ui/breadcrumbs'
 import {Menu, MenuDivider, MenuGroup, MenuItem} from '@sanity/ui/menu'
 import {Popover} from '@sanity/ui/popover'
-import {useToast} from '@sanity/ui/toast'
 import {Tooltip} from '@sanity/ui/tooltip'
 
 import {UndoToast} from '../components/finder-dialogs.tsx'
 import {FinderGrid} from '../components/finder-grid.tsx'
 import {FolderTile} from '../components/finder-tiles.tsx'
+import {useReplacingToast} from '../components/use-replacing-toast.ts'
 import {useView} from '../components/use-view.ts'
 import {useZoom} from '../components/use-zoom.ts'
 import {capitalize, nudgeStep, nudgeTarget, plural, shiftBlock, summary} from '../lib/finder.ts'
@@ -122,7 +122,8 @@ export default function FinderListPane({options, childItemId}: FinderListPanePro
   const word = folderOptions?.name ?? 'folder'
   const maxDepth = folderOptions?.maxDepth ?? 0
   const id = useId()
-  const toast = useToast()
+  const show = useReplacingToast()
+  const showStuck = useReplacingToast()
   const router = useRouter()
   const {routerPanesState, groupIndex} = usePaneRouter()
   const schemaType = useSchema().get(type)
@@ -209,7 +210,7 @@ export default function FinderListPane({options, childItemId}: FinderListPanePro
     undoBatch.current = null
     if (!batch) return false
     write(batch)
-    toast.push({id, status: 'success', title: 'Undone', duration: 2500})
+    show({status: 'success', title: 'Undone', duration: 2500})
     return true
   }
 
@@ -219,8 +220,7 @@ export default function FinderListPane({options, childItemId}: FinderListPanePro
     undoBatch.current = invertBatch(entries, batch)
     write(batch)
     if (message)
-      toast.push({
-        id,
+      show({
         status: 'info',
         description: <UndoToast title={message} onUndo={undo} />,
         closable: true,
@@ -240,7 +240,7 @@ export default function FinderListPane({options, childItemId}: FinderListPanePro
   function moveTo(keys: string[], to: string | null) {
     const check = canMove(entries, keys, to, maxDepth, word)
     if (!check.ok) {
-      toast.push({id, status: 'error', title: check.reason, duration: 3000})
+      show({status: 'error', title: check.reason, duration: 3000})
       return
     }
     change(
@@ -657,8 +657,7 @@ export default function FinderListPane({options, childItemId}: FinderListPanePro
             onHover={(target, keys) => setOver(target ? {target, keys} : null)}
             onDrop={(target, keys) => moveTo(keys, targetOf(target))}
             onStuck={() =>
-              toast.push({
-                id: `${id}-stuck`,
+              showStuck({
                 status: 'info',
                 title: `Select only ${word}s or only documents to move them`,
                 duration: 3000,
