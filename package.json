@@ -1,6 +1,6 @@
 {
   "name": "@brun-network/sanity-plugin-finder",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "A Finder for Sanity Studio: images, videos, slides and modules in one array field, in folders, as tiles or as a list.",
   "keywords": [
     "sanity",
