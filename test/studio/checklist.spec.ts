@@ -146,3 +146,15 @@ test('on a phone the search of Add takes the focus on a tap only, and the page k
   await expect(search).toBeFocused()
   expect(await page.evaluate(() => window.visualViewport!.scale)).toBe(1)
 })
+
+test('on a phone a tap on the alert of an item shows its message @mobile', async ({page, isMobile}) => {
+  test.skip(!isMobile, 'touch only')
+  await openLab(page, {modules: [{_type: 'heroModule', _key: 'h1'}]})
+  const hero = tile(finderOf(page, 'Modules'), 'h1')
+  await hero.getByTestId('finder-validation').tap()
+  const message = page.getByText('Heading: Required', {exact: true})
+  await expect(message).toBeVisible()
+  await nameOf(hero).tap()
+  await expect(message).toBeHidden()
+  await expect(hero).toHaveAttribute('aria-selected', 'true')
+})
