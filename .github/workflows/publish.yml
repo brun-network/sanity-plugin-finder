@@ -1,15 +1,10 @@
 name: Publish
 
-# Started by hand: Actions > Publish > Run workflow. Nothing reaches npm without it.
+# Started by hand once the release pull request is merged: Actions > Publish > Run workflow.
+# Nothing reaches npm without it.
 # npm trusts this file by its name: do not rename it.
 on:
   workflow_dispatch:
-    inputs:
-      bump:
-        description: Version to release. "auto" reads it from the commits.
-        type: choice
-        options: [auto, patch, minor, major]
-        default: auto
 
 permissions:
   contents: write
@@ -20,5 +15,3 @@ concurrency: publish
 jobs:
   publish:
     uses: brun-network/.github/.github/workflows/library-publish.yml@main
-    with:
-      bump: ${{ inputs.bump }}
