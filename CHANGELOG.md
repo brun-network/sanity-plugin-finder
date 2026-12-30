@@ -4,6 +4,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-30
+
 ### Fixed
 
 - On a touch screen, a tap on the alert icon of an item shows its message.
@@ -27,6 +29,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `finderList` and `finderListFields`: lists of documents ordered by drag, in folders, as tiles, rows or a horizontal strip, with your own components. An order made with `@sanity/orderable-document-list` is kept.
 - `strip`, a third view for the field.
 
-[Unreleased]: https://github.com/brun-network/sanity-plugin-finder/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/brun-network/sanity-plugin-finder/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/brun-network/sanity-plugin-finder/compare/v0.1.1...v0.1.2
 [0.1.1]: https://github.com/brun-network/sanity-plugin-finder/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/brun-network/sanity-plugin-finder/releases/tag/v0.1.0
