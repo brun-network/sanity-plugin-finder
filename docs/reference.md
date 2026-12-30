@@ -567,9 +567,8 @@ them the pointer is outside the tiles, so the files go to the end, and a folder 
 - Paste is always enabled: knowing what the clipboard holds means reading it, which the browser guards.
   Copy shows no confirmation.
 - A copy of a copied folder takes the slug of its source and a number more (`intro-2`, then `intro-2-2`).
-- A validation tooltip opens on hover: a touch screen shows the icon and its tone, and reads the messages
-  only where the browser turns a tap into a hover, in the item's form (Edit) or in Sanity's own validation
-  list. A screen reader gets them as the tile's description.
+- A validation tooltip opens on hover, or on a tap of its icon, which then does not select the item. A
+  screen reader gets the messages as the tile's description.
 - A module tile is named by its type until its preview is prepared (one render later, more for a reference).
 - A module tile enlarges its preview through the font size Sanity's icons and an emoji scale with (`em`):
   a custom preview sized in pixels stays small. Check it on every upgrade.

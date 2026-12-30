@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- On a touch screen, a tap on the alert icon of an item shows its message.
+
 ## [0.1.1] - 2026-12-30
 
 ### Fixed

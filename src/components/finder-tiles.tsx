@@ -425,6 +425,11 @@ function StatusIcon({tone}: {tone: Tone}) {
   )
 }
 
+// A tap opens the tooltip, then its click would close it: Sanity UI closes on any click.
+const keepOpenOnTouch = (event: MouseEvent) => {
+  if (window.matchMedia('(pointer: coarse)').matches) event.stopPropagation()
+}
+
 /** The status icon of an item that breaks a rule, in its worst tone; its tooltip lists the messages. */
 function ValidationStatus({markers}: {markers: Marker[]}) {
   const tone = toneOf(markers)
@@ -447,7 +452,9 @@ function ValidationStatus({markers}: {markers: Marker[]}) {
         portal
       >
         <div>
-          <StatusIcon tone={tone} />
+          <span onClick={keepOpenOnTouch}>
+            <StatusIcon tone={tone} />
+          </span>
         </div>
       </Tooltip>
     </Status>
