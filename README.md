@@ -6,7 +6,10 @@
 
 **A Finder for Sanity Studio.**
 
-An array field that works like the Finder of your computer: images, videos, slides and page builder modules, in folders, as tiles or as a list. Editors drag, drop, rename, copy and paste, and you read a plain ordered array. It is built on Sanity's own previews, forms and options, so your types and those of other plugins work in it as they are.
+Images, videos, projects or pages, in folders, dragged into place as in the Finder of your computer. It is built on Sanity's own previews, forms and options, so your types and those of other plugins work in it as they are. Use it for:
+
+1. **[Lists of documents](#lists-of-documents)**: order the projects or products of your Studio, in folders, in a grid, a list or a horizontal strip.
+2. **[The Finder field](#the-finder-field)**: images, videos, slides and page builder modules in one document. You read a plain ordered array.
 
 ![A Finder field with a folder, images and a video](https://raw.githubusercontent.com/brun-network/sanity-plugin-finder/main/docs/finder.png)
 
@@ -27,6 +30,50 @@ export default defineConfig({
   plugins: [finder()],
 })
 ```
+
+## Lists of documents
+
+```ts
+// sanity.config.ts
+import {finder, finderList} from '@brun-network/sanity-plugin-finder'
+
+plugins: [
+  finder(),
+  structureTool({
+    structure: (S, context) =>
+      S.list()
+        .title('Content')
+        .items([finderList(S, context, {type: 'project', title: 'Projects'})]),
+  }),
+]
+```
+
+```ts
+// project.ts: two hidden fields hold the place and the folder
+import {finderListFields} from '@brun-network/sanity-plugin-finder'
+
+fields: [...finderListFields({type: 'project'}), defineField({name: 'title', type: 'string'})]
+```
+
+```groq
+*[_type == "project"] | order(orderRank){title, "folder": orderFolder->title}
+```
+
+It takes the place of `@sanity/orderable-document-list` and keeps the order you already have. Documents show with the `preview` of their schema, or with a component of yours:
+
+```tsx
+finderList(S, context, {
+  type: 'project',
+  views: ['strip', 'tiles', 'list'],
+  tile: {width: 220, height: 180},
+  fields: '"cover": cover.asset->url',
+  components: {preview: ({document}) => <img src={`${document.cover}?w=400`} alt="" />},
+})
+```
+
+![A list of projects with a folder](https://raw.githubusercontent.com/brun-network/sanity-plugin-finder/main/docs/lists.png)
+
+[Lists of documents](https://github.com/brun-network/sanity-plugin-finder/blob/main/docs/lists.md) has every option, the queries for folders, and what a move writes.
 
 ## The Finder field
 
@@ -69,7 +116,7 @@ defineFinderField({
 | `maxDepth` | `2` | Levels of folders. `0` makes none |
 | `arrangement` | `'foldersFirst'` | `'mediaFirst'`, or `'mixed'` for one free order |
 | `folder` | `{name: 'folder'}` | The word for a folder, its icon and its validation |
-| `views` | `['tiles']` | `'tiles'`, `'list'`, or both with a toggle. The first one opens first |
+| `views` | `['tiles']` | `'tiles'`, `'list'`, `'strip'` (one horizontal line), or several with a toggle. The first one opens first |
 | `rename` | the field of the preview title | What Rename edits, for each type |
 
 The props of an array field work as usual, `validation` and `options.insertMenu` included. The [reference](https://github.com/brun-network/sanity-plugin-finder/blob/main/docs/reference.md) has every detail: rename, keyboard, touch, limits.

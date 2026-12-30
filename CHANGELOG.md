@@ -10,3 +10,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - Uploads from the toolbar or dropped at a place, 4 at a time, through Sanity or a pipeline of your own (`useUpload`).
 - Drag, keyboard and touch to reorder and move, with undo. Rename, duplicate, copy and paste, preview, validation markers.
 - Types of other plugins work with their own preview and input, `praxi.video` included.
+- `finderList` and `finderListFields`: lists of documents ordered by drag, in folders, as tiles, rows or a horizontal strip, with your own components. An order made with `@sanity/orderable-document-list` is kept.
+- `strip`, a third view for the field.
