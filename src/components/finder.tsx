@@ -26,6 +26,7 @@ import {UndoToast} from './finder-dialogs.tsx'
 import {FinderLevel} from './finder-level.tsx'
 import {API_VERSION, nameField, useAssets} from './use-assets.ts'
 import {useClipboard} from './use-clipboard.ts'
+import {useReplacingToast} from './use-replacing-toast.ts'
 import {useUploads} from './use-uploads.ts'
 import type {Keyed, Level, Op} from '../lib/tree.ts'
 import type {FinderUpload} from './use-uploads.ts'
@@ -92,6 +93,7 @@ export function Finder({options, ...props}: ArrayOfObjectsInputProps & {options:
   )
   const id = useId()
   const toast = useToast()
+  const show = useReplacingToast()
   const client = useClient({apiVersion: API_VERSION})
   const customUpload = (options.useUpload ?? useNoUpload)(schemaType)
   const latest = useRef({value, onChange})
@@ -205,13 +207,13 @@ export function Finder({options, ...props}: ArrayOfObjectsInputProps & {options:
     flushOrder()
     // The field is no longer what the change left: restoring would erase the edit made since.
     if (!same(latest.current.value, step.after))
-      toast.push({id, status: 'warning', title: "Can't undo: the content changed since", closable: true})
+      show({status: 'warning', title: "Can't undo: the content changed since", closable: true})
     else if (
       write(() => [
         step.before === undefined ? {type: 'unset', path: []} : {type: 'set', path: [], value: step.before},
       ])
     )
-      toast.push({id, status: 'success', title: 'Undone', duration: 2500})
+      show({status: 'success', title: 'Undone', duration: 2500})
     return true
   }
 
@@ -220,8 +222,7 @@ export function Finder({options, ...props}: ArrayOfObjectsInputProps & {options:
     const written = write(build)
     if (!written) return false
     undoStep.current = written
-    toast.push({
-      id,
+    show({
       status: 'info',
       description: <UndoToast title={title} onUndo={undo} />,
       closable: true,

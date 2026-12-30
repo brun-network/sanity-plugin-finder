@@ -87,6 +87,7 @@ import {FinderGrid, slotBoxes} from './finder-grid.tsx'
 import {FolderTile, MediaTile, ModuleTile, UploadTile} from './finder-tiles.tsx'
 import {MemberForm} from './member-form.tsx'
 import {API_VERSION} from './use-assets.ts'
+import {useReplacingToast} from './use-replacing-toast.ts'
 import {useView} from './use-view.ts'
 import {useZoom} from './use-zoom.ts'
 import type {FinderRename} from '../define-finder-field.ts'
@@ -310,7 +311,7 @@ export type FinderLevelProps = {
   /** The type names of the media members; none: every member is media. */
   media: string[] | undefined
   words: Words
-  /** The Finder's id: its toasts replace one another and its dialogs are named after it. */
+  /** The Finder's id: its dialogs are named after it. */
   id: string
   level: Level
   onLevel: (level: Level) => void
@@ -387,6 +388,7 @@ export function FinderLevel({
   const oneKindOnly = `select only ${words.folder}s or only ${words.content} to move them`
   const OwnFolderIcon = schemaType.of.find((type) => type.name === FOLDER_TYPE)?.icon ?? FolderIcon
   const toast = useToast()
+  const showStuck = useReplacingToast()
   const {zoom, zoomOut, zoomIn} = useZoom()
   // A screen without hover has no pointer to carry a file: its empty level names the button instead.
   const touchOnly = window.matchMedia('(hover: none)').matches
@@ -1330,8 +1332,7 @@ export function FinderLevel({
             active={anchor}
             group={stuck ? [] : selectedKeys}
             onStuck={() =>
-              toast.push({
-                id: `${id}-stuck`,
+              showStuck({
                 status: 'info',
                 title: capitalize(oneKindOnly),
                 duration: 3000,
