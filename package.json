@@ -1,0 +1,74 @@
+{
+  "name": "@brun-network/sanity-plugin-finder",
+  "version": "0.0.0",
+  "description": "A Sanity array field edited like the Finder. Images, videos, slides and modules, in folders, as tiles or as a list.",
+  "keywords": [
+    "sanity",
+    "sanity-plugin",
+    "sanity-studio",
+    "array",
+    "folders",
+    "gallery",
+    "slides",
+    "page-builder",
+    "media"
+  ],
+  "homepage": "https://github.com/brun-network/sanity-plugin-finder#readme",
+  "bugs": "https://github.com/brun-network/sanity-plugin-finder/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/brun-network/sanity-plugin-finder.git"
+  },
+  "license": "MIT",
+  "author": "Brun Network® (https://brun.network)",
+  "sideEffects": false,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "rm -rf dist && tsc",
+    "test": "node --test \"test/*.test.{js,ts}\"",
+    "check": "tsc --noEmit && npm test && npm run build && publint --strict && attw --pack --profile esm-only",
+    "prepack": "npm run build",
+    "release": "node scripts/release.js"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@playwright/test": "^1.63.0",
+    "@sanity/mutator": "^7.1.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "esbuild": "^0.28.2",
+    "groq-js": "^2.0.4",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@sanity/icons": "^5.4.1",
+    "@sanity/ui": "^4.4.18",
+    "motion": "^14.14.0"
+  },
+  "peerDependencies": {
+    "react": "^19.2.2",
+    "sanity": "^6.28.0 || ^7.0.0-0",
+    "styled-components": "^6.7.0"
+  }
+}
